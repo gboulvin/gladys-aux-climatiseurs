@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { SCENE_TRIGGER_KEYS } from '../src/service.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { WIDGETS } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
@@ -30,7 +30,7 @@ const allFields = [
 ];
 
 // Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+const REGISTERED_ACTIONS = ['test_connection'];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -58,10 +58,7 @@ function isAtLeast(version, required) {
 }
 
 test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
+  const handled = new Set(REGISTERED_ACTIONS);
   for (const action of manifest.actions ?? []) {
     assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
   }
@@ -201,4 +198,40 @@ test('field placeholders are multi-language objects', () => {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
   }
+});
+
+test('the transports match what the code uses: the AUX cloud only', () => {
+  assert.deepEqual(manifest.transports, ['cloud']);
+});
+
+test('every multi-language text is written in en, fr, de and es', () => {
+  const missing = [];
+  const visit = (node, path) => {
+    if (Array.isArray(node)) {
+      node.forEach((item, i) => visit(item, `${path}[${i}]`));
+    } else if (node && typeof node === 'object') {
+      if ('en' in node) {
+        for (const lang of ['en', 'fr', 'de', 'es']) {
+          if (!node[lang]) {
+            missing.push(`${path}.${lang}`);
+          }
+        }
+        return;
+      }
+      for (const [key, value] of Object.entries(node)) {
+        visit(value, `${path}.${key}`);
+      }
+    }
+  };
+  for (const field of [
+    'description',
+    'config_schema',
+    'actions',
+    'scene_triggers',
+    'scene_actions',
+    'widgets',
+  ]) {
+    visit(manifest[field], field);
+  }
+  assert.deepEqual(missing, []);
 });
