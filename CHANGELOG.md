@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-03
+
 ### Added
 
 - First version of the AUX (climatiseurs) integration, created from the Gladys JavaScript template: login to the AUX cloud (AC Freedom account, four server regions), discovery of the air conditioners and their features (power, mode, target and room temperature, fan speed, swing), commands and periodic refresh.
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the Open-Meteo example and the demo scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-aux-climatiseurs/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-aux-climatiseurs/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-aux-climatiseurs/releases/tag/v1.1.0

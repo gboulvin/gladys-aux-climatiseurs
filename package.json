@@ -1,6 +1,6 @@
 {
   "name": "gladys-aux-climatiseurs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant external integration for AUX air conditioners (AC Freedom cloud).",
   "type": "module",
