@@ -12,6 +12,19 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the AUX (climatiseurs) integration, created from the Gladys JavaScript template.
+- First version of the AUX (climatiseurs) integration, created from the Gladys JavaScript template: login to the AUX cloud (AC Freedom account, four server regions), discovery of the air conditioners and their features (power, mode, target and room temperature, fan speed, swing), commands and periodic refresh.
+- Scene triggers: air conditioner error, air conditioner connection changed.
+- Scene actions: set an air conditioner (power, mode, temperature), refresh the air conditioners.
+- Dashboard widget listing the air conditioners with a refresh button.
+- "Test the connection" button in the configuration.
+- Descriptions and texts in English, French, German and Spanish.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1, unchanged).
+
+### Removed
+
+- The demo devices, the Open-Meteo example and the demo scene entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-aux-climatiseurs/commits/main

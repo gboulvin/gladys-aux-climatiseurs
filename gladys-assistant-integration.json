@@ -3,177 +3,463 @@
   "type": "device",
   "name": "AUX (climatiseurs)",
   "description": {
-    "en": "Climatiseurs AUX (AC Freedom)",
-    "fr": "Intégration AUX (climatiseurs) pour Gladys Assistant.",
-    "de": "AUX (climatiseurs)-Integration für Gladys Assistant.",
-    "es": "Integración de AUX (climatiseurs) para Gladys Assistant."
+    "en": "Control your AUX air conditioners (AC Freedom app) from Gladys",
+    "fr": "Pilotez vos climatiseurs AUX (application AC Freedom) depuis Gladys",
+    "de": "Steuere deine AUX-Klimaanlagen (AC-Freedom-App) über Gladys",
+    "es": "Controla tus aires acondicionados AUX (app AC Freedom) desde Gladys"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-aux-climatiseurs:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-aux-climatiseurs/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "Use the e-mail and password of your AC Freedom account (the AUX app) and pick the server of your region. Units must already be paired in the app.",
+        "fr": "Utilisez l'e-mail et le mot de passe de votre compte AC Freedom (l'application AUX) et choisissez le serveur de votre région. Les climatiseurs doivent déjà être appairés dans l'application.",
+        "de": "Verwende E-Mail und Passwort deines AC-Freedom-Kontos (AUX-App) und wähle den Server deiner Region. Die Geräte müssen bereits in der App gekoppelt sein.",
+        "es": "Usa el correo y la contraseña de tu cuenta AC Freedom (la app de AUX) y elige el servidor de tu región. Los equipos deben estar ya emparejados en la app."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "AC Freedom e-mail",
+        "fr": "E-mail AC Freedom",
+        "de": "AC-Freedom-E-Mail",
+        "es": "Correo de AC Freedom"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "E-mail address of your AC Freedom account.",
+        "fr": "Adresse e-mail de votre compte AC Freedom.",
+        "de": "E-Mail-Adresse deines AC-Freedom-Kontos.",
+        "es": "Correo electrónico de tu cuenta AC Freedom."
+      },
+      "placeholder": {
+        "en": "e.g. name@example.com",
+        "fr": "ex. nom@exemple.fr",
+        "de": "z. B. name@beispiel.de",
+        "es": "p. ej. nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Password of your AC Freedom account. It stays in the integration container.",
+        "fr": "Mot de passe de votre compte AC Freedom. Il reste dans le conteneur de l'intégration.",
+        "de": "Passwort deines AC-Freedom-Kontos. Es bleibt im Container der Integration.",
+        "es": "Contraseña de tu cuenta AC Freedom. Se queda en el contenedor de la integración."
+      },
+      "required": true
     },
     {
-      "key": "unit",
+      "key": "region",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Server region",
+        "fr": "Région du serveur",
+        "de": "Serverregion",
+        "es": "Región del servidor"
+      },
+      "description": {
+        "en": "The AUX cloud server your account belongs to.",
+        "fr": "Le serveur cloud AUX auquel appartient votre compte.",
+        "de": "Der AUX-Cloud-Server, zu dem dein Konto gehört.",
+        "es": "El servidor de la nube de AUX al que pertenece tu cuenta."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "eu",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "eu",
+          "label": {
+            "en": "Europe",
+            "fr": "Europe",
+            "de": "Europa",
+            "es": "Europa"
+          }
+        },
+        {
+          "value": "usa",
+          "label": {
+            "en": "USA",
+            "fr": "États-Unis",
+            "de": "USA",
+            "es": "Estados Unidos"
+          }
+        },
+        {
+          "value": "cn",
+          "label": {
+            "en": "China",
+            "fr": "Chine",
+            "de": "China",
+            "es": "China"
+          }
+        },
+        {
+          "value": "rus",
+          "label": {
+            "en": "Russia",
+            "fr": "Russie",
+            "de": "Russland",
+            "es": "Rusia"
+          }
+        }
       ]
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the units are read from the cloud, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des climatiseurs dans le cloud, en secondes (une minute minimum).",
+        "de": "Wie oft die Geräte aus der Cloud gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se leen los equipos en la nube, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "ac_error",
+      "label": {
+        "en": "Air conditioner error",
+        "fr": "Erreur d'un climatiseur",
+        "de": "Fehler einer Klimaanlage",
+        "es": "Error de un aire acondicionado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A unit reports a new error code.",
+        "fr": "Un climatiseur signale un nouveau code d'erreur.",
+        "de": "Ein Gerät meldet einen neuen Fehlercode.",
+        "es": "Un equipo informa de un nuevo código de error."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "error_code",
+          "type": "number",
+          "label": {
+            "en": "Error code",
+            "fr": "Code d'erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        }
+      ]
+    },
+    {
+      "key": "ac_connection_changed",
+      "label": {
+        "en": "Air conditioner connection changed",
+        "fr": "Connexion d'un climatiseur modifiée",
+        "de": "Verbindung einer Klimaanlage geändert",
+        "es": "Conexión de un aire acondicionado cambiada"
+      },
+      "description": {
+        "en": "A unit goes offline or comes back online in the AUX cloud.",
+        "fr": "Un climatiseur passe hors ligne ou revient en ligne dans le cloud AUX.",
+        "de": "Ein Gerät geht in der AUX-Cloud offline oder wieder online.",
+        "es": "Un equipo se desconecta o vuelve a conectarse en la nube de AUX."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          }
         },
         {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "key": "online",
+          "type": "select",
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "true",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "Conectado"
+              }
+            },
+            {
+              "value": "false",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "key": "online",
+          "type": "boolean",
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "Conectado"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_air_conditioner",
+      "label": {
+        "en": "Set an air conditioner",
+        "fr": "Régler un climatiseur",
+        "de": "Klimaanlage einstellen",
+        "es": "Ajustar un aire acondicionado"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Turn a unit on or off and set its mode and temperature.",
+        "fr": "Allume ou éteint un climatiseur et règle son mode et sa température.",
+        "de": "Schaltet ein Gerät ein oder aus und stellt Modus und Temperatur ein.",
+        "es": "Enciende o apaga un equipo y ajusta su modo y temperatura."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Air conditioner",
+            "fr": "Climatiseur",
+            "de": "Klimaanlage",
+            "es": "Aire acondicionado"
+          },
           "required": true
+        },
+        {
+          "key": "power",
+          "type": "select",
+          "label": {
+            "en": "Power",
+            "fr": "Alimentation",
+            "de": "Betrieb",
+            "es": "Encendido"
+          },
+          "options": [
+            {
+              "value": "on",
+              "label": {
+                "en": "On",
+                "fr": "Allumé",
+                "de": "An",
+                "es": "Encendido"
+              }
+            },
+            {
+              "value": "off",
+              "label": {
+                "en": "Off",
+                "fr": "Éteint",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            }
+          ]
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Mode",
+            "fr": "Mode",
+            "de": "Modus",
+            "es": "Modo"
+          },
+          "options": [
+            {
+              "value": "0",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Automatik",
+                "es": "Automático"
+              }
+            },
+            {
+              "value": "1",
+              "label": {
+                "en": "Cooling",
+                "fr": "Froid",
+                "de": "Kühlen",
+                "es": "Frío"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "en": "Heating",
+                "fr": "Chaud",
+                "de": "Heizen",
+                "es": "Calor"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "Dry",
+                "fr": "Déshumidification",
+                "de": "Entfeuchten",
+                "es": "Seco"
+              }
+            },
+            {
+              "value": "4",
+              "label": {
+                "en": "Fan",
+                "fr": "Ventilation",
+                "de": "Lüften",
+                "es": "Ventilador"
+              }
+            }
+          ]
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Target temperature (°C)",
+            "fr": "Température cible (°C)",
+            "de": "Zieltemperatur (°C)",
+            "es": "Temperatura objetivo (°C)"
+          },
+          "min": 16,
+          "max": 32
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "applied",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Settings applied",
+            "fr": "Réglages appliqués",
+            "de": "Einstellungen angewendet",
+            "es": "Ajustes aplicados"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_air_conditioners",
+      "label": {
+        "en": "Refresh the air conditioners",
+        "fr": "Rafraîchir les climatiseurs",
+        "de": "Klimaanlagen aktualisieren",
+        "es": "Actualizar los aires acondicionados"
+      },
+      "description": {
+        "en": "Read every unit from the AUX cloud right now.",
+        "fr": "Relit tous les climatiseurs dans le cloud AUX tout de suite.",
+        "de": "Liest alle Geräte sofort aus der AUX-Cloud.",
+        "es": "Lee todos los equipos de la nube de AUX ahora mismo."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "refreshed",
+          "type": "number",
+          "label": {
+            "en": "Units refreshed",
+            "fr": "Climatiseurs rafraîchis",
+            "de": "Aktualisierte Geräte",
+            "es": "Equipos actualizados"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "ac_overview",
+      "label": {
+        "en": "Air conditioners",
+        "fr": "Climatiseurs",
+        "de": "Klimaanlagen",
+        "es": "Aires acondicionados"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State, mode and temperature of every AUX unit, with a refresh button.",
+        "fr": "État, mode et température de chaque climatiseur AUX, avec un bouton de rafraîchissement.",
+        "de": "Zustand, Modus und Temperatur jeder AUX-Klimaanlage, mit Aktualisieren-Knopf.",
+        "es": "Estado, modo y temperatura de cada equipo AUX, con un botón de actualización."
+      },
+      "icon": "wind",
+      "action_timeout_seconds": 60
     }
   ]
 }
